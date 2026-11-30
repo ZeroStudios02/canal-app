@@ -132,9 +132,9 @@
     }
 
     #video-elemento {
-      max-width: 100vw;
-      max-height: 100vh;
-      object-fit: contain;
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
       display: block;
       background: #000000;
     }
@@ -175,7 +175,7 @@
 
   <!-- Video pantalla completa - NO se puede cerrar hasta que termine -->
   <div id="video-pantalla-completa">
-    <video id="video-elemento" preload="auto" playsinline muted controlsList="nodownload"></video>
+    <video id="video-elemento" preload="auto" playsinline controlsList="nodownload"></video>
   </div>
 
   <script>
@@ -250,7 +250,7 @@
       videoElemento.crossOrigin = 'anonymous';
       videoElemento.src = videoUrl;
       videoElemento.load();
-      videoElemento.muted = true;
+      videoElemento.muted = false;
       videoElemento.play().then(() => {
         console.log('Video reproduciéndose');
       }).catch(err => {
