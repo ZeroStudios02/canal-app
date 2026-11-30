@@ -175,7 +175,7 @@
 
   <!-- Video pantalla completa - NO se puede cerrar hasta que termine -->
   <div id="video-pantalla-completa">
-    <video id="video-elemento" preload="auto" playsinline muted></video>
+    <video id="video-elemento" preload="metadata" playsinline muted></video>
   </div>
 
   <script>
@@ -221,30 +221,32 @@
 
     // Configuración
     const INTERVALO_VIDEO = 120000;    // 2 minutos entre videos
-    const TIEMPO_REINTENTO = 5000;     // 5 segundos antes de reintentar si falla
+    const TIEMPO_ESPERA_CARGA = 15000; // 15 segundos máximo esperando carga
+    const MAX_REINTENTOS = 3;
 
     let timerVideo = null;
     let timerSeguridad = null;
     let reproduciendo = false;
     let audioHabilitado = false;
-    let intentosFallados = 0;
-    const MAX_INTENTOS = 3;
+    let videoActualIndex = 0;
 
-    // Habilitar audio tras primera interacción del usuario (requerido por navegadores)
+    // Habilitar audio tras primera interacción del usuario
     function habilitarAudio() {
       if (!audioHabilitado) {
         audioHabilitado = true;
         videoElemento.muted = false;
-        console.log('Audio habilitado tras interacción del usuario');
+        console.log('Audio habilitado');
       }
     }
 
     document.addEventListener('click', habilitarAudio, { once: true });
     document.addEventListener('keydown', habilitarAudio, { once: true });
 
-    function obtenerVideoAleatorio() {
-      const indice = Math.floor(Math.random() * VIDEOS.length);
-      return VIDEOS[indice];
+    function obtenerSiguienteVideo() {
+      // Alternar entre los dos videos para asegurar que ambos salgan
+      const video = VIDEOS[videoActualIndex];
+      videoActualIndex = (videoActualIndex + 1) % VIDEOS.length;
+      return video;
     }
 
     function finalizarVideo() {
@@ -253,7 +255,6 @@
       videoElemento.src = '';
       videoElemento.load();
       reproduciendo = false;
-      intentosFallados = 0;
 
       if (timerSeguridad) {
         clearTimeout(timerSeguridad);
@@ -267,6 +268,38 @@
       programarSiguienteVideo();
     }
 
+    function cargarYReproducir(videoUrl) {
+      return new Promise((resolve, reject) => {
+        // Configurar eventos ANTES de cambiar el src
+        videoElemento.onerror = () => {
+          reject(new Error('Error cargando video'));
+        };
+        videoElemento.onended = () => {
+          resolve();
+        };
+
+        videoElemento.crossOrigin = 'anonymous';
+        videoElemento.src = videoUrl;
+        videoElemento.load();
+        videoElemento.muted = !audioHabilitado;
+
+        const playPromise = videoElemento.play();
+        if (playPromise !== undefined) {
+          playPromise.then(() => {
+            console.log('Video reproduciéndose:', videoUrl);
+          }).catch(err => {
+            // Autoplay bloqueado, intentar con muted
+            videoElemento.muted = true;
+            return videoElemento.play();
+          }).then(() => {
+            console.log('Video reproduciéndose (muted):', videoUrl);
+          }).catch(err => {
+            reject(new Error('Error reproduciendo video: ' + err.message));
+          });
+        }
+      });
+    }
+
     function mostrarVideo() {
       if (reproduciendo) return;
 
@@ -278,79 +311,37 @@
       // Mostrar video
       contenedorVideo.classList.add('activo');
 
-      // Seleccionar video aleatorio
-      const videoUrl = obtenerVideoAleatorio();
-      videoElemento.crossOrigin = 'anonymous';
-      videoElemento.src = videoUrl;
-      videoElemento.load();
-      videoElemento.muted = !audioHabilitado;
-
-      // Intentar reproducir
-      const playPromise = videoElemento.play();
-
-      if (playPromise !== undefined) {
-        playPromise.then(() => {
-          console.log('Video reproduciéndose:', videoUrl);
-          intentosFallados = 0;
-        }).catch(err => {
-          console.error('Error reproduciendo video:', err);
-          reintentarVideo();
-        });
-      }
-
-      // Cuando termine el video normalmente
-      videoElemento.onended = () => {
-        finalizarVideo();
-      };
-
-      // Si hay error cargando el video
-      videoElemento.onerror = () => {
-        console.error('Error cargando video:', videoUrl);
-        reintentarVideo();
-      };
-
-      // Timer de seguridad: si el video se queda pillado más de 20s, volver al contador
+      // Timer de seguridad
       if (timerSeguridad) clearTimeout(timerSeguridad);
       timerSeguridad = setTimeout(() => {
         if (reproduciendo) {
           console.warn('Tiempo agotado, forzando retorno al contador');
           finalizarVideo();
         }
-      }, 20000);
-    }
+      }, TIEMPO_ESPERA_CARGA);
 
-    function reintentarVideo() {
-      intentosFallados++;
-
-      // Si ya falló muchas veces, volver al contador y programar el siguiente
-      if (intentosFallados >= MAX_INTENTOS) {
-        console.warn('Demasiados fallos, volviendo al contador');
-        finalizarVideo();
-        return;
-      }
-
-      // Intentar con el otro video de la lista inmediatamente
-      const otroVideo = VIDEOS.find(v => v !== videoElemento.src);
-      if (otroVideo) {
-        console.log('Probando otro video:', otroVideo);
-        videoElemento.src = otroVideo;
-        videoElemento.load();
-        videoElemento.muted = !audioHabilitado;
-        videoElemento.play().then(() => {
-          console.log('Otro video reproduciéndose:', otroVideo);
-          intentosFallados = 0;
-        }).catch(() => {
-          reintentarVideo();
-        });
-        return;
-      }
-
-      // Si no hay otro video, esperar y reintentar el mismo
-      setTimeout(() => {
-        if (reproduciendo) {
-          mostrarVideo();
+      // Intentar reproducir videos uno tras otro hasta que uno funcione
+      let intento = 0;
+      function intentarSiguiente() {
+        if (intento >= MAX_REINTENTOS * VIDEOS.length) {
+          console.warn('Todos los videos fallaron, volviendo al contador');
+          finalizarVideo();
+          return;
         }
-      }, TIEMPO_REINTENTO);
+
+        const videoUrl = obtenerSiguienteVideo();
+        intento++;
+
+        cargarYReproducir(videoUrl).then(() => {
+          // Video terminó normalmente
+          finalizarVideo();
+        }).catch(err => {
+          console.error('Video falló:', videoUrl, err.message);
+          intentarSiguiente();
+        });
+      }
+
+      intentarSiguiente();
     }
 
     function programarSiguienteVideo() {
