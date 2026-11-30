@@ -13,14 +13,10 @@
       color: #ffffff;
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
     }
 
-    /* Contenedor principal */
-    #contenido-principal {
+    /* ===== PANTALLA PRINCIPAL - CONTADOR SIN TIEMPO ===== */
+    #pantalla-contador {
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -28,13 +24,14 @@
       width: 100%;
       height: 100%;
       z-index: 10;
+      transition: opacity 0.5s ease;
     }
 
     .oculto {
       display: none !important;
+      opacity: 0 !important;
     }
 
-    /* Título estilo Fortnite "Sin Tiempo" */
     .contador-titulo {
       font-size: 4rem;
       font-weight: 900;
@@ -67,7 +64,6 @@
       text-align: center;
     }
 
-    /* Contador tipo Fortnite */
     .contador-fortnite {
       display: flex;
       gap: 0.25rem;
@@ -105,7 +101,6 @@
       align-self: center;
     }
 
-    /* Mensaje inferior */
     .mensaje {
       margin-top: 4rem;
       font-size: 0.85rem;
@@ -115,7 +110,7 @@
       text-transform: uppercase;
     }
 
-    /* ===== VIDEO PANTALLA COMPLETA (no se puede cerrar hasta que termine) ===== */
+    /* ===== VIDEO PANTALLA COMPLETA ===== */
     #video-pantalla-completa {
       position: fixed;
       top: 0; left: 0;
@@ -138,11 +133,137 @@
       display: block;
       background: #000000;
     }
+
+    /* ===== PANTALLA DE MÚSICAS (después del contador) ===== */
+    #pantalla-musicas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      background: #000000;
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    #pantalla-musicas.activo {
+      display: flex;
+    }
+
+    .musica-titulo {
+      font-size: 3rem;
+      font-weight: 900;
+      color: #ffffff;
+      text-transform: uppercase;
+      letter-spacing: -2px;
+      margin-bottom: 2rem;
+      text-align: center;
+      text-shadow: 0 0 30px rgba(229, 9, 20, 0.6), 2px 2px 0px #000000;
+    }
+
+    .musica-lista {
+      width: 100%;
+      max-width: 800px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .musica-item {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 15px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .musica-item:hover {
+      background: rgba(229, 9, 20, 0.2);
+      border-color: rgba(229, 9, 20, 0.5);
+    }
+
+    .musica-item.reproduciendo {
+      background: rgba(229, 9, 20, 0.3);
+      border-color: #e50914;
+    }
+
+    .musica-info {
+      flex: 1;
+    }
+
+    .musica-titulo-item {
+      font-weight: 700;
+      color: #ffffff;
+      font-size: 1rem;
+    }
+
+    .musica-artista {
+      font-size: 0.85rem;
+      color: #888888;
+    }
+
+    .musica-numero {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: #e50914;
+      width: 40px;
+      text-align: center;
+    }
+
+    .musica-controles {
+      margin-top: 30px;
+      text-align: center;
+    }
+
+    .musica-subtitulo {
+      font-size: 1rem;
+      color: #666666;
+      margin-bottom: 1rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .btn-volver {
+      background: transparent;
+      border: 2px solid #e50914;
+      color: #e50914;
+      padding: 12px 30px;
+      font-size: 1rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      cursor: pointer;
+      border-radius: 5px;
+      transition: all 0.3s ease;
+    }
+
+    .btn-volver:hover {
+      background: #e50914;
+      color: #ffffff;
+    }
+
+    .contador-cero {
+      font-size: 2rem;
+      font-weight: 900;
+      color: #e50914;
+      margin-top: 2rem;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 4px;
+    }
   </style>
 </head>
 <body>
 
-  <div id="contenido-principal">
+  <!-- ===== PANTALLA PRINCIPAL - CONTADOR ===== -->
+  <div id="pantalla-contador">
     <div class="contador-titulo">SIN TIEMPO</div>
     <div class="subtitulo">Evento de Temporada · ZeroStudiosRadioSongs</div>
 
@@ -171,14 +292,45 @@
     <div class="mensaje">
       ZeroStudiosRadioSongs · Temporada Final
     </div>
+
+    <div id="contador-cero" class="contador-cero oculto">
+      EVENTO FINALIZADO · MÚSICAS DISPONIBLES
+    </div>
   </div>
 
-  <!-- Video pantalla completa - NO se puede cerrar hasta que termine -->
+  <!-- ===== VIDEO PANTALLA COMPLETA ===== -->
   <div id="video-pantalla-completa">
     <video id="video-elemento" preload="auto" playsinline muted></video>
   </div>
 
+  <!-- ===== PANTALLA DE MÚSICAS ===== -->
+  <div id="pantalla-musicas">
+    <div class="musica-titulo">MÚSICAS</div>
+    <div class="musica-subtitulo">Tus canciones de ZeroStudiosRadioSongs</div>
+    <div class="musica-lista" id="lista-musicas"></div>
+    <div class="musica-controles">
+      <button class="btn-volver" onclick="volverAlContador()">← Volver al contador</button>
+    </div>
+  </div>
+
   <script>
+    // ===== DATOS DE MÚSICAS =====
+    const MUSICAS = [
+      { id: 1, titulo: "Circo Digital (Versión Pomni)", artista: "zerosongs02", audio_url: "https://raw.githubusercontent.com/ZeroStudios02/canal-music/main/Digital%20circus%202/Circo%20Digital%20%28Versi%C3%B3n%20Pomni%29.mp3" },
+      { id: 2, titulo: "Circo Digital (Versión Pomni) 2", artista: "zerosongs02", audio_url: "https://raw.githubusercontent.com/ZeroStudios02/canal-music/main/Digital%20circus%202/Circo%20Digital%20%28Versi%C3%B3n%20Pomni%292.mp3" },
+      { id: 3, titulo: "La Puerta del Circo Digital - Capítulo 8", artista: "zerosongs02", audio_url: "https://raw.githubusercontent.com/ZeroStudios02/canal-music/main/Digital%20circus%202/La%20Puerta%20del%20Circo%20Digital%20%28Cap%C3%ADtulo%208%29.mp3" },
+      { id: 4, titulo: "La Puerta del Circo Digital 2 - Capítulo 8", artista: "zerosongs02", audio_url: "https://raw.githubusercontent.com/ZeroStudios02/canal-music/main/Digital%20circus%202/La%20Puerta%20del%20Circo%20Digital2%20%28Cap%C3%ADtulo%208%29.mp3" },
+      { id: 5, titulo: "Miedo en la Pista", artista: "zerosongs02", audio_url: "https://raw.githubusercontent.com/ZeroStudios02/canal-music/main/Digital%20circus%202/Miedo%20en%20la%20pista.mp3" },
+      { id: 6, titulo: "Mitad y Mitad 2", artista: "zerosongs02", audio_url: "https://raw.githubusercontent.com/ZeroStudios02/canal-music/main/Ranma%20SONGS/Mitad%20y%20Mitad%202.mp3" },
+      { id: 7, titulo: "Mitad y Mitad", artista: "zerosongs02", audio_url: "https://raw.githubusercontent.com/ZeroStudios02/canal-music/main/Ranma%20SONGS/Mitad%20y%20Mitad.mp3" },
+      { id: 8, titulo: "¡Cambio de vida!", artista: "zerosongs02", audio_url: "https://raw.githubusercontent.com/ZeroStudios02/canal-music/main/Ranma%20SONGS/%C2%A1Cambio%20de%20vida%21.mp3" },
+      { id: 9, titulo: "Canción del Circo Digital - Capítulo 8", artista: "zerosongs02", audio_url: "https://raw.githubusercontent.com/ZeroStudios02/canal-music/main/digital%20circus%20songs/Cancion%20del%20Circo%20Digital%20%E2%80%93%20Cap%C3%ADtulo%208.mp3" },
+      { id: 10, titulo: "Circo Digital", artista: "zerosongs02", audio_url: "https://raw.githubusercontent.com/ZeroStudios02/canal-music/main/digital%20circus%20songs/Circo%20Digital.mp3" },
+      { id: 11, titulo: "Circo Digital Full", artista: "zerosongs02", audio_url: "https://raw.githubusercontent.com/ZeroStudios02/canal-music/main/digital%20circus%20songs/Circo%20Digitalfull.mp3" },
+      { id: 12, titulo: "Ecos del Circo Digital - Capítulo 8", artista: "zerosongs02", audio_url: "https://raw.githubusercontent.com/ZeroStudios02/canal-music/main/digital%20circus%20songs/Ecos%20del%20Circo%20Digital%20%E2%80%93%20Cap%C3%ADtulo%208.mp3" },
+      { id: 13, titulo: "Montañas en Fuego", artista: "zerosongs02", audio_url: "https://raw.githubusercontent.com/ZeroStudios02/canal-music/main/Monta%C3%B1as%20en%20Fuego.mp3" }
+    ];
+
     // ===== CONTADOR =====
     const FECHA_FIN = new Date('2027-01-25T00:00:00');
 
@@ -186,11 +338,16 @@
       const ahora = new Date().getTime();
       const diferencia = FECHA_FIN.getTime() - ahora;
 
+      const contadorCero = document.getElementById('contador-cero');
+
       if (diferencia <= 0) {
         document.getElementById('dias').textContent = '00';
         document.getElementById('horas').textContent = '00';
         document.getElementById('minutos').textContent = '00';
         document.getElementById('segundos').textContent = '00';
+        // Mostrar pantalla de músicas al llegar a cero
+        contadorCero.classList.remove('oculto');
+        mostrarPantallaMusicas();
         return;
       }
 
@@ -208,18 +365,93 @@
     setInterval(actualizarContador, 1000);
     actualizarContador();
 
+    // ===== RENDERIZAR LISTA DE MÚSICAS =====
+    const listaMusicas = document.getElementById('lista-musicas');
+
+    function renderizarMusicas() {
+      listaMusicas.innerHTML = '';
+      MUSICAS.forEach((musica, index) => {
+        const item = document.createElement('div');
+        item.className = 'musica-item';
+        item.innerHTML = `
+          <div class="musica-numero">${index + 1}</div>
+          <div class="musica-info">
+            <div class="musica-titulo-item">${musica.titulo}</div>
+            <div class="musica-artista">${musica.artista}</div>
+          </div>
+        `;
+        item.onclick = () => reproducirMusica(musica, item);
+        listaMusicas.appendChild(item);
+      });
+    }
+
+    renderizarMusicas();
+
+    // ===== REPRODUCTOR DE MÚSICA =====
+    const audioMusica = new Audio();
+    let musicaActual = null;
+    let itemActual = null;
+
+    function reproducirMusica(musica, itemElement) {
+      if (musicaActual === musica.id) {
+        // Si es la misma, pausar/reanudar
+        if (audioMusica.paused) {
+          audioMusica.play();
+          itemElement.classList.add('reproduciendo');
+        } else {
+          audioMusica.pause();
+          itemElement.classList.remove('reproduciendo');
+        }
+        return;
+      }
+
+      // Detener anterior
+      if (itemActual) {
+        itemActual.classList.remove('reproduciendo');
+      }
+
+      audioMusica.src = musica.audio_url;
+      audioMusica.play().catch(err => {
+        console.error('Error reproduciendo música:', err);
+      });
+
+      audioMusica.onended = () => {
+        itemElement.classList.remove('reproduciendo');
+      };
+
+      musicaActual = musica.id;
+      itemActual = itemElement;
+      itemElement.classList.add('reproduciendo');
+    }
+
+    function volverAlContador() {
+      audioMusica.pause();
+      audioMusica.src = '';
+      if (itemActual) {
+        itemActual.classList.remove('reproduciendo');
+        itemActual = null;
+      }
+      musicaActual = null;
+      document.getElementById('pantalla-musicas').classList.remove('activo');
+      document.getElementById('pantalla-contador').classList.remove('oculto');
+      document.getElementById('contador-cero').classList.add('oculto');
+    }
+
+    function mostrarPantallaMusicas() {
+      document.getElementById('pantalla-contador').classList.add('oculto');
+      document.getElementById('pantalla-musicas').classList.add('activo');
+    }
+
     // ===== VIDEOS ALEATORIOS AUTOMÁTICOS =====
     const contenedorVideo = document.getElementById('video-pantalla-completa');
-    const contenidoPrincipal = document.getElementById('contenido-principal');
+    const contenidoPrincipal = document.getElementById('pantalla-contador');
     const videoElemento = document.getElementById('video-elemento');
 
-    // Videos locales en /public/videos/
     const VIDEOS = [
       '/videos/fortnite-out.mp4',
       '/videos/milk-of.mp4'
     ];
 
-    // Configuración
     const INTERVALO_VIDEO = 60000;    // 1 minuto entre videos
     const TIEMPO_ESPERA_CARGA = 30000; // 30 segundos máximo esperando carga
 
@@ -228,6 +460,7 @@
     let reproduciendo = false;
     let audioHabilitado = false;
     let videoIndex = 0;
+    let eventoTerminado = false;
 
     // Habilitar audio tras primera interacción del usuario
     function habilitarAudio() {
@@ -241,7 +474,6 @@
     document.addEventListener('keydown', habilitarAudio, { once: true });
 
     function obtenerSiguienteVideo() {
-      // Alternar entre los dos videos para que ambos salgan siempre
       const video = VIDEOS[videoIndex];
       videoIndex = (videoIndex + 1) % VIDEOS.length;
       return video;
@@ -259,10 +491,6 @@
         timerSeguridad = null;
       }
 
-      // Volver a mostrar contador
-      contenidoPrincipal.classList.remove('oculto');
-
-      // Programar próximo video en 1 minuto
       programarSiguienteVideo();
     }
 
@@ -301,7 +529,6 @@
           playPromise.then(() => {
             // Reproduciendo correctamente
           }).catch(err => {
-            // Autoplay bloqueado, intentar con muted
             videoElemento.muted = true;
             return videoElemento.play();
           }).catch(err => {
@@ -316,39 +543,31 @@
     }
 
     function mostrarVideo() {
+      // Si el evento terminó, no mostrar más videos
+      if (eventoTerminado) return;
       if (reproduciendo) return;
 
       reproduciendo = true;
 
-      // Ocultar contador inmediatamente
       contenidoPrincipal.classList.add('oculto');
-
-      // Mostrar video
       contenedorVideo.classList.add('activo');
 
-      // Timer de seguridad: si algo falla gravemente, volver al contador
       if (timerSeguridad) clearTimeout(timerSeguridad);
       timerSeguridad = setTimeout(() => {
         if (reproduciendo) {
-          console.warn('Tiempo agotado, forzando retorno al contador');
           finalizarVideo();
         }
       }, TIEMPO_ESPERA_CARGA);
 
-      // Intentar reproducir el siguiente video
       const videoUrl = obtenerSiguienteVideo();
 
       reproducirVideo(videoUrl).then(() => {
-        // Video terminó normalmente
         finalizarVideo();
       }).catch(err => {
         console.error('Video falló:', videoUrl, err.message);
-        // Reintentar una vez con el mismo video
         reproducirVideo(videoUrl).then(() => {
           finalizarVideo();
         }).catch(err2 => {
-          console.error('Reintento falló:', videoUrl, err2.message);
-          // Si falla de nuevo, probar con el otro video
           const otroVideo = VIDEOS.find(v => v !== videoUrl);
           if (otroVideo) {
             reproducirVideo(otroVideo).then(() => {
@@ -367,6 +586,38 @@
       if (timerVideo) clearTimeout(timerVideo);
       timerVideo = setTimeout(mostrarVideo, INTERVALO_VIDEO);
     }
+
+    // Modificar actualizarContador para detectar cuando termina
+    const actualizarContadorOriginal = actualizarContador;
+    actualizarContador = function() {
+      const ahora = new Date().getTime();
+      const diferencia = FECHA_FIN.getTime() - ahora;
+
+      const contadorCero = document.getElementById('contador-cero');
+
+      if (diferencia <= 0) {
+        document.getElementById('dias').textContent = '00';
+        document.getElementById('horas').textContent = '00';
+        document.getElementById('minutos').textContent = '00';
+        document.getElementById('segundos').textContent = '00';
+        eventoTerminado = true;
+        contadorCero.classList.remove('oculto');
+        mostrarPantallaMusicas();
+        // Detener ciclo de videos
+        if (timerVideo) clearTimeout(timerVideo);
+        return;
+      }
+
+      const dias = Math.floor(diferencia / (1000 * 60 * 60 * 24));
+      const horas = Math.floor((diferencia % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutos = Math.floor((diferencia % (1000 * 60 * 60)) / (1000 * 60));
+      const segundos = Math.floor((diferencia % (1000 * 60)) / 1000);
+
+      document.getElementById('dias').textContent = String(dias).padStart(2, '0');
+      document.getElementById('horas').textContent = String(horas).padStart(2, '0');
+      document.getElementById('minutos').textContent = String(minutos).padStart(2, '0');
+      document.getElementById('segundos').textContent = String(segundos).padStart(2, '0');
+    };
 
     // Iniciar el ciclo: primer video en 1 minuto
     programarSiguienteVideo();
