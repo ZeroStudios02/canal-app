@@ -221,12 +221,14 @@
 
     // Configuración
     const INTERVALO_VIDEO = 120000;    // 2 minutos entre videos
-    const TIEMPO_ESPERA_CARGA = 20000; // 20 segundos máximo esperando carga
+    const TIEMPO_REINTENTO = 5000;     // 5 segundos antes de reintentar si falla
 
     let timerVideo = null;
     let timerSeguridad = null;
     let reproduciendo = false;
     let audioHabilitado = false;
+    let intentosFallados = 0;
+    const MAX_INTENTOS = 3;
 
     // Habilitar audio tras primera interacción del usuario (requerido por navegadores)
     function habilitarAudio() {
@@ -251,6 +253,7 @@
       videoElemento.src = '';
       videoElemento.load();
       reproduciendo = false;
+      intentosFallados = 0;
 
       if (timerSeguridad) {
         clearTimeout(timerSeguridad);
@@ -260,7 +263,7 @@
       // Volver a mostrar contador
       contenidoPrincipal.classList.remove('oculto');
 
-      // Programar próximo video
+      // Programar próximo video en 2 minutos
       programarSiguienteVideo();
     }
 
@@ -277,9 +280,10 @@
 
       // Seleccionar video aleatorio
       const videoUrl = obtenerVideoAleatorio();
+      videoElemento.crossOrigin = 'anonymous';
       videoElemento.src = videoUrl;
       videoElemento.load();
-      videoElemento.muted = !audioHabilitado; // Muted hasta que el usuario interactúe
+      videoElemento.muted = !audioHabilitado;
 
       // Intentar reproducir
       const playPromise = videoElemento.play();
@@ -287,18 +291,10 @@
       if (playPromise !== undefined) {
         playPromise.then(() => {
           console.log('Video reproduciéndose:', videoUrl);
+          intentosFallados = 0;
         }).catch(err => {
           console.error('Error reproduciendo video:', err);
-          // Si falla el autoplay, continuar intentando después
-          setTimeout(() => {
-            if (reproduciendo) {
-              videoElemento.muted = true;
-              videoElemento.play().catch(() => {
-                // Si aún falla, finalizar y volver al contador
-                setTimeout(finalizarVideo, 2000);
-              });
-            }
-          }, 1000);
+          reintentarVideo();
         });
       }
 
@@ -307,20 +303,54 @@
         finalizarVideo();
       };
 
-      // Si hay error cargando
+      // Si hay error cargando el video
       videoElemento.onerror = () => {
         console.error('Error cargando video:', videoUrl);
-        setTimeout(finalizarVideo, 2000);
+        reintentarVideo();
       };
 
-      // Timer de seguridad: si el video se queda pillado, volver al contador
+      // Timer de seguridad: si el video se queda pillado más de 20s, volver al contador
       if (timerSeguridad) clearTimeout(timerSeguridad);
       timerSeguridad = setTimeout(() => {
         if (reproduciendo) {
           console.warn('Tiempo agotado, forzando retorno al contador');
           finalizarVideo();
         }
-      }, TIEMPO_ESPERA_CARGA);
+      }, 20000);
+    }
+
+    function reintentarVideo() {
+      intentosFallados++;
+
+      // Si ya falló muchas veces, volver al contador y programar el siguiente
+      if (intentosFallados >= MAX_INTENTOS) {
+        console.warn('Demasiados fallos, volviendo al contador');
+        finalizarVideo();
+        return;
+      }
+
+      // Intentar con el otro video de la lista inmediatamente
+      const otroVideo = VIDEOS.find(v => v !== videoElemento.src);
+      if (otroVideo) {
+        console.log('Probando otro video:', otroVideo);
+        videoElemento.src = otroVideo;
+        videoElemento.load();
+        videoElemento.muted = !audioHabilitado;
+        videoElemento.play().then(() => {
+          console.log('Otro video reproduciéndose:', otroVideo);
+          intentosFallados = 0;
+        }).catch(() => {
+          reintentarVideo();
+        });
+        return;
+      }
+
+      // Si no hay otro video, esperar y reintentar el mismo
+      setTimeout(() => {
+        if (reproduciendo) {
+          mostrarVideo();
+        }
+      }, TIEMPO_REINTENTO);
     }
 
     function programarSiguienteVideo() {
@@ -328,7 +358,7 @@
       timerVideo = setTimeout(mostrarVideo, INTERVALO_VIDEO);
     }
 
-    // Iniciar el ciclo: primer video en 1 minuto
+    // Iniciar el ciclo: primer video en 2 minutos
     programarSiguienteVideo();
   </script>
 </body>
