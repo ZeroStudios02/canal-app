@@ -27,7 +27,6 @@
       justify-content: center;
       width: 100%;
       height: 100%;
-      transition: opacity 0.5s ease;
       z-index: 10;
     }
 
@@ -116,7 +115,7 @@
       text-transform: uppercase;
     }
 
-    /* ===== VIDEO PANTALLA COMPLETA (no se puede quitar hasta que termine) ===== */
+    /* ===== VIDEO PANTALLA COMPLETA (no se puede cerrar hasta que termine) ===== */
     #video-pantalla-completa {
       position: fixed;
       top: 0; left: 0;
@@ -138,16 +137,6 @@
       object-fit: cover;
       display: block;
       background: #000000;
-    }
-
-    /* Overlay de carga eliminado - video directo sin mensaje */
-    .video-cargando {
-      display: none;
-    }
-
-    @keyframes spin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
     }
   </style>
 </head>
@@ -186,7 +175,7 @@
 
   <!-- Video pantalla completa - NO se puede cerrar hasta que termine -->
   <div id="video-pantalla-completa">
-    <video id="video-elemento" preload="auto" playsinline></video>
+    <video id="video-elemento" preload="auto" playsinline muted></video>
   </div>
 
   <script>
@@ -234,9 +223,11 @@
     const INTERVALO_MINIMO = 60000;   // 1 minuto mínimo entre videos
     const INTERVALO_MAXIMO = 120000;  // 2 minutos máximo entre videos
     const DURACION_VIDEO = 30000;     // 30 segundos de reproducción
+    const TIEMPO_ESPERA_VIDEO = 15000; // 15 segundos máximo esperando a que cargue
 
     let temporizadorSiguiente = null;
     let videoReproduciendose = false;
+    let temporizadorSeguridad = null;
 
     function obtenerVideoAleatorio() {
       const indice = Math.floor(Math.random() * VIDEOS.length);
@@ -261,6 +252,8 @@
       videoElemento.muted = false;
       videoElemento.play().catch(err => {
         console.error('Error reproduciendo video:', err);
+        // Si falla, volver al contador tras breve espera
+        setTimeout(ocultarVideo, 3000);
       });
 
       // Cuando termine el video, volver al contador
@@ -269,10 +262,18 @@
       };
 
       videoElemento.onerror = () => {
-        setTimeout(() => {
-          ocultarVideo();
-        }, 5000);
+        console.error('Error cargando video');
+        setTimeout(ocultarVideo, 3000);
       };
+
+      // Timer de seguridad: si el video se queda pillado, volver al contador
+      if (temporizadorSeguridad) clearTimeout(temporizadorSeguridad);
+      temporizadorSeguridad = setTimeout(() => {
+        if (videoReproduciendose) {
+          console.warn('Video tardó demasiado, forzando retorno al contador');
+          ocultarVideo();
+        }
+      }, TIEMPO_ESPERA_VIDEO);
     }
 
     function ocultarVideo() {
@@ -280,6 +281,8 @@
       videoElemento.src = '';
       videoElemento.load();
       videoReproduciendose = false;
+
+      if (temporizadorSeguridad) clearTimeout(temporizadorSeguridad);
 
       // Volver a mostrar contador
       contenidoPrincipal.classList.remove('oculto');
