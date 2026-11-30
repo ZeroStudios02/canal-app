@@ -244,20 +244,16 @@
     setInterval(actualizarContador, 1000);
     actualizarContador();
 
-    // ===== VIDEO ALEATORIO AUTOMÁTICO =====
+    // ===== VIDEOS ALEATORIOS AUTOMÁTICOS =====
     const contenedorVideo = document.getElementById('video-pantalla-completa');
     const contenidoPrincipal = document.getElementById('contenido-principal');
     const videoElemento = document.getElementById('video-elemento');
     const textoCarga = document.getElementById('texto-carga');
 
-    // Lista de videos - SUBE TUS VIDEOS A GITHUB EN: ZeroStudios02/Videos
-    // Formato de URL: https://raw.githubusercontent.com/ZeroStudios02/Videos/main/numero.mp4
+    // Videos en canal-music
     const VIDEOS = [
-      'https://raw.githubusercontent.com/ZeroStudios02/Videos/main/video1.mp4',
-      'https://raw.githubusercontent.com/ZeroStudios02/Videos/main/video2.mp4',
-      'https://raw.githubusercontent.com/ZeroStudios02/Videos/main/video3.mp4',
-      'https://raw.githubusercontent.com/ZeroStudios02/Videos/main/video4.mp4',
-      'https://raw.githubusercontent.com/ZeroStudios02/Videos/main/video5.mp4'
+      'https://raw.githubusercontent.com/ZeroStudios02/canal-music/main/Fornite.mp4',
+      'https://raw.githubusercontent.com/ZeroStudios02/canal-music/main/Download.mp4'
     ];
 
     // Configuración
@@ -278,7 +274,7 @@
 
       videoReproduciendose = true;
 
-      // Ocultar contador inmediatamente (sin desvanecimiento para que no se vea nada intermedio)
+      // Ocultar contador inmediatamente
       contenidoPrincipal.classList.add('oculto');
 
       // Mostrar video
