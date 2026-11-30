@@ -19,6 +19,21 @@
       justify-content: center;
     }
 
+    /* Contenedor principal que cambia entre contador y video */
+    #contenido-principal {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      transition: opacity 0.5s ease;
+    }
+
+    .oculto {
+      display: none !important;
+    }
+
     /* Título estilo Fortnite "Sin Tiempo" */
     .contador-titulo {
       font-size: 4rem;
@@ -99,41 +114,99 @@
       letter-spacing: 2px;
       text-transform: uppercase;
     }
+
+    /* ===== VIDEO TIKTOK OVERLAY ===== */
+    #video-tiktok-container {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      background: #000000;
+      z-index: 10000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #video-tiktok-container.activo {
+      display: flex;
+    }
+
+    #tiktok-video {
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cerrar-video {
+      position: absolute;
+      top: 2rem;
+      right: 2rem;
+      color: #ffffff;
+      font-size: 1.5rem;
+      cursor: pointer;
+      z-index: 10001;
+      background: rgba(0,0,0,0.5);
+      padding: 0.5rem 1rem;
+      border-radius: 50px;
+      backdrop-filter: blur(5px);
+      border: 1px solid #444444;
+      display: none;
+    }
+
+    .cerrar-video.mostrar {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
   </style>
 </head>
 <body>
 
-  <div class="contador-titulo">SIN TIEMPO</div>
-  <div class="subtitulo">Evento de Temporada · ZeroStudiosRadioSongs</div>
+  <div id="contenido-principal">
+    <div class="contador-titulo">SIN TIEMPO</div>
+    <div class="subtitulo">Evento de Temporada · ZeroStudiosRadioSongs</div>
 
-  <div class="contador-fortnite">
-    <div class="contador-bloque">
-      <span class="contador-valor" id="dias">00</span>
-      <span class="contador-label">Días</span>
+    <div class="contador-fortnite">
+      <div class="contador-bloque">
+        <span class="contador-valor" id="dias">00</span>
+        <span class="contador-label">Días</span>
+      </div>
+      <div class="separador">:</div>
+      <div class="contador-bloque">
+        <span class="contador-valor" id="horas">00</span>
+        <span class="contador-label">Horas</span>
+      </div>
+      <div class="separador">:</div>
+      <div class="contador-bloque">
+        <span class="contador-valor" id="minutos">00</span>
+        <span class="contador-label">Minutos</span>
+      </div>
+      <div class="separador">:</div>
+      <div class="contador-bloque">
+        <span class="contador-valor" id="segundos">00</span>
+        <span class="contador-label">Segundos</span>
+      </div>
     </div>
-    <div class="separador">:</div>
-    <div class="contador-bloque">
-      <span class="contador-valor" id="horas">00</span>
-      <span class="contador-label">Horas</span>
-    </div>
-    <div class="separador">:</div>
-    <div class="contador-bloque">
-      <span class="contador-valor" id="minutos">00</span>
-      <span class="contador-label">Minutos</span>
-    </div>
-    <div class="separador">:</div>
-    <div class="contador-bloque">
-      <span class="contador-valor" id="segundos">00</span>
-      <span class="contador-label">Segundos</span>
+
+    <div class="mensaje">
+      ZeroStudiosRadioSongs · Temporada Final
     </div>
   </div>
 
-  <div class="mensaje">
-    ZeroStudiosRadioSongs · Temporada Final
+  <!-- Video TikTok overlay -->
+  <div id="video-tiktok-container">
+    <iframe id="tiktok-video"
+      src="https://www.tiktok.com/embed/v2/7712171288508386573"
+      frameborder="0"
+      allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+      allowfullscreen>
+    </iframe>
+    <div class="cerrar-video" id="btn-cerrar-video">✕ Cerrar video</div>
   </div>
 
   <script>
-    // Fecha límite: 25 de Enero de 2027 a las 00:00
+    // ===== CONTADOR =====
     const FECHA_FIN = new Date('2027-01-25T00:00:00');
 
     function actualizarContador() {
@@ -161,6 +234,61 @@
 
     setInterval(actualizarContador, 1000);
     actualizarContador();
+
+    // ===== VIDEO PERIÓDICO =====
+    const contenedorVideo = document.getElementById('video-tiktok-container');
+    const contenidoPrincipal = document.getElementById('contenido-principal');
+    const btnCerrar = document.getElementById('btn-cerrar-video');
+    const iframeVideo = document.getElementById('tiktok-video');
+
+    // Mostrar video cada 60 segundos (60000 ms)
+    const INTERVALO_VIDEO = 60000;
+    const DURACION_VIDEO = 30000; // 30 segundos de video
+
+    let temporizadorVideo = null;
+    let temporizadorOcultar = null;
+
+    function mostrarVideo() {
+      // Ocultar contador
+      contenidoPrincipal.style.opacity = '0';
+      setTimeout(() => {
+        contenidoPrincipal.classList.add('oculto');
+      }, 500);
+
+      // Mostrar video
+      contenedorVideo.classList.add('activo');
+      btnCerrar.classList.add('mostrar');
+
+      // Ocultar video después de la duración y volver al contador
+      temporizadorOcultar = setTimeout(() => {
+        ocultarVideo();
+      }, DURACION_VIDEO);
+    }
+
+    function ocultarVideo() {
+      contenedorVideo.classList.remove('activo');
+      btnCerrar.classList.remove('mostrar');
+
+      // Volver a mostrar contador
+      contenidoPrincipal.classList.remove('oculto');
+      contenidoPrincipal.style.opacity = '1';
+
+      // Reiniciar temporizador del próximo video
+      reiniciarTemporizadorVideo();
+    }
+
+    function reiniciarTemporizadorVideo() {
+      if (temporizadorVideo) clearTimeout(temporizadorVideo);
+      temporizadorVideo = setTimeout(mostrarVideo, INTERVALO_VIDEO);
+    }
+
+    // Cerrar video manualmente
+    btnCerrar.addEventListener('click', () => {
+      ocultarVideo();
+    });
+
+    // Iniciar el ciclo de videos
+    reiniciarTemporizadorVideo();
   </script>
 </body>
 </html>
