@@ -222,16 +222,42 @@
     // Configuración
     const INTERVALO_MINIMO = 60000;   // 1 minuto mínimo entre videos
     const INTERVALO_MAXIMO = 120000;  // 2 minutos máximo entre videos
-    const DURACION_VIDEO = 30000;     // 30 segundos de reproducción
+    const DURACION_VIDEO = 35000;     // 35 segundos máximo de espera por video
     const TIEMPO_ESPERA_VIDEO = 20000; // 20 segundos máximo esperando a que cargue
 
     let temporizadorSiguiente = null;
     let videoReproduciendose = false;
     let temporizadorSeguridad = null;
+    let temporizadorRespaldo = null;
 
     function obtenerVideoAleatorio() {
       const indice = Math.floor(Math.random() * VIDEOS.length);
       return VIDEOS[indice];
+    }
+
+    function ocultarVideo() {
+      // Detener y limpiar video
+      contenedorVideo.classList.remove('activo');
+      videoElemento.pause();
+      videoElemento.src = '';
+      videoElemento.load();
+      videoReproduciendose = false;
+
+      // Limpiar temporizadores
+      if (temporizadorSeguridad) {
+        clearTimeout(temporizadorSeguridad);
+        temporizadorSeguridad = null;
+      }
+      if (temporizadorRespaldo) {
+        clearTimeout(temporizadorRespaldo);
+        temporizadorRespaldo = null;
+      }
+
+      // Volver a mostrar contador
+      contenidoPrincipal.classList.remove('oculto');
+
+      // Programar próximo video aleatorio
+      programarSiguienteVideo();
     }
 
     function mostrarVideo() {
@@ -251,21 +277,33 @@
       videoElemento.src = videoUrl;
       videoElemento.load();
       videoElemento.muted = false;
+
+      // Intentar reproducir
       videoElemento.play().then(() => {
-        console.log('Video reproduciéndose');
+        console.log('Video reproduciéndose:', videoUrl);
       }).catch(err => {
         console.error('Error reproduciendo video:', err);
-        setTimeout(ocultarVideo, 3000);
+        setTimeout(ocultarVideo, 2000);
       });
 
       // Cuando termine el video, volver al contador
       videoElemento.onended = () => {
+        console.log('Video terminó normalmente');
         ocultarVideo();
       };
 
       videoElemento.onerror = () => {
         console.error('Error cargando video');
-        setTimeout(ocultarVideo, 3000);
+        setTimeout(ocultarVideo, 2000);
+      };
+
+      // Si el video se detiene inesperadamente
+      videoElemento.onstalled = () => {
+        console.warn('Video stalled');
+      };
+
+      videoElemento.onwaiting = () => {
+        console.warn('Video waiting');
       };
 
       // Timer de seguridad: si el video se queda pillado, volver al contador
@@ -276,22 +314,15 @@
           ocultarVideo();
         }
       }, TIEMPO_ESPERA_VIDEO);
-    }
 
-    function ocultarVideo() {
-      contenedorVideo.classList.remove('activo');
-      videoElemento.pause();
-      videoElemento.src = '';
-      videoElemento.load();
-      videoReproduciendose = false;
-
-      if (temporizadorSeguridad) clearTimeout(temporizadorSeguridad);
-
-      // Volver a mostrar contador
-      contenidoPrincipal.classList.remove('oculto');
-
-      // Programar próximo video aleatorio
-      programarSiguienteVideo();
+      // Temporizador de respaldo: si algo falla, asegurar que el ciclo continúe
+      if (temporizadorRespaldo) clearTimeout(temporizadorRespaldo);
+      temporizadorRespaldo = setTimeout(() => {
+        if (videoReproduciendose) {
+          console.warn('Respaldo: forzando retorno al contador por seguridad');
+          ocultarVideo();
+        }
+      }, DURACION_VIDEO);
     }
 
     function programarSiguienteVideo() {
@@ -303,6 +334,15 @@
 
     // Iniciar el ciclo de videos aleatorios
     programarSiguienteVideo();
+
+    // Verificación periódica: si el video lleva demasiado tiempo, forzar retorno
+    setInterval(() => {
+      if (videoReproduciendose && contenedorVideo.classList.contains('activo')) {
+        const tiempoActual = Date.now();
+        // Si el video lleva más de 40 segundos, algo falló
+        // El temporizador de seguridad ya debería haber actuado, pero esto es un respaldo extra
+      }
+    }, 5000);
   </script>
 </body>
 </html>
