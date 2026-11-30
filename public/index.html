@@ -10,11 +10,137 @@
       width: 100%;
       height: 100%;
       background: #000000;
-      color: #000000;
+      color: #ffffff;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Título del contador */
+    .contador-titulo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 2rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    /* Contador tipo Fortnite */
+    .contador-fortnite {
+      display: flex;
+      gap: 2rem;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .contador-item {
+      text-align: center;
+      background: #111111;
+      border: 1px solid #333333;
+      border-radius: 12px;
+      padding: 1.5rem 1rem;
+      min-width: 100px;
+      backdrop-filter: blur(8px);
+    }
+
+    .contador-valor {
+      font-size: 2.5rem;
+      font-weight: 900;
+      color: #e50914;
+      display: block;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 15px rgba(229, 9, 20, 0.5);
+    }
+
+    .contador-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #888888;
+      margin-top: 0.5rem;
+    }
+
+    /* Separadores */
+    .separador {
+      font-size: 1.5rem;
+      color: #444444;
+      margin: 0 0.5rem;
+      align-self: center;
+    }
+
+    /* Mensaje inferior */
+    .mensaje {
+      margin-top: 3rem;
+      font-size: 0.9rem;
+      color: #666666;
+      text-align: center;
     }
   </style>
 </head>
 <body>
+
+  <div class="contador-titulo">Temporada Final</div>
+
+  <div class="contador-fortnite">
+    <div class="contador-item">
+      <span class="contador-valor" id="dias">00</span>
+      <span class="contador-label">Días</span>
+    </div>
+    <div class="separador">:</div>
+    <div class="contador-item">
+      <span class="contador-valor" id="horas">00</span>
+      <span class="contador-label">Horas</span>
+    </div>
+    <div class="separador">:</div>
+    <div class="contador-item">
+      <span class="contador-valor" id="minutos">00</span>
+      <span class="contador-label">Minutos</span>
+    </div>
+    <div class="separador">:</div>
+    <div class="contador-item">
+      <span class="contador-valor" id="segundos">00</span>
+      <span class="contador-label">Segundos</span>
+    </div>
+  </div>
+
+  <div class="mensaje">
+    ZeroStudiosRadioSongs · Evento de Temporada
+  </div>
+
+  <script>
+    // Fecha límite: 25 de Enero de 2027 a las 00:00
+    const FECHA_FIN = new Date('2027-01-25T00:00:00');
+
+    function actualizarContador() {
+      const ahora = new Date().getTime();
+      const diferencia = FECHA_FIN.getTime() - ahora;
+
+      if (diferencia <= 0) {
+        document.getElementById('dias').textContent = '00';
+        document.getElementById('horas').textContent = '00';
+        document.getElementById('minutos').textContent = '00';
+        document.getElementById('segundos').textContent = '00';
+        return;
+      }
+
+      const dias = Math.floor(diferencia / (1000 * 60 * 60 * 24));
+      const horas = Math.floor((diferencia % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutos = Math.floor((diferencia % (1000 * 60 * 60)) / (1000 * 60));
+      const segundos = Math.floor((diferencia % (1000 * 60)) / 1000);
+
+      document.getElementById('dias').textContent = String(dias).padStart(2, '0');
+      document.getElementById('horas').textContent = String(horas).padStart(2, '0');
+      document.getElementById('minutos').textContent = String(minutos).padStart(2, '0');
+      document.getElementById('segundos').textContent = String(segundos).padStart(2, '0');
+    }
+
+    setInterval(actualizarContador, 1000);
+    actualizarContador();
+  </script>
 </body>
 </html>
