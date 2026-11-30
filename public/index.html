@@ -220,7 +220,8 @@
     ];
 
     // Configuración
-    const INTERVALO_VIDEO = 120000;    // 2 minutos entre videos
+    const INTERVALO_MINIMO = 30000;    // 30 segundos mínimo entre videos
+    const INTERVALO_MAXIMO = 60000;    // 60 segundos máximo entre videos
     const TIEMPO_ESPERA_CARGA = 25000; // 25 segundos máximo esperando carga
 
     let timerVideo = null;
@@ -298,7 +299,8 @@
 
     function programarSiguienteVideo() {
       if (timerVideo) clearTimeout(timerVideo);
-      timerVideo = setTimeout(mostrarVideo, INTERVALO_VIDEO);
+      const tiempoEspera = INTERVALO_MINIMO + Math.random() * (INTERVALO_MAXIMO - INTERVALO_MINIMO);
+      timerVideo = setTimeout(mostrarVideo, tiempoEspera);
     }
 
     // Iniciar el ciclo: primer video en 2 minutos
