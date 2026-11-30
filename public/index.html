@@ -175,7 +175,7 @@
 
   <!-- Video pantalla completa - NO se puede cerrar hasta que termine -->
   <div id="video-pantalla-completa">
-    <video id="video-elemento" preload="metadata" playsinline crossorigin="anonymous" controlsList="nodownload"></video>
+    <video id="video-elemento" preload="auto" playsinline muted></video>
   </div>
 
   <script>
@@ -213,7 +213,7 @@
     const contenidoPrincipal = document.getElementById('contenido-principal');
     const videoElemento = document.getElementById('video-elemento');
 
-    // Videos locales en /public/videos/ (nuevos de GitHub)
+    // Videos locales en /public/videos/
     const VIDEOS = [
       '/videos/fortnite-out.mp4',
       '/videos/milk-of.mp4'
@@ -221,11 +221,24 @@
 
     // Configuración
     const INTERVALO_VIDEO = 60000;     // 1 minuto entre videos
-    const TIEMPO_ESPERA_CARGA = 25000; // 25 segundos máximo esperando carga
+    const TIEMPO_ESPERA_CARGA = 20000; // 20 segundos máximo esperando carga
 
     let timerVideo = null;
     let timerSeguridad = null;
     let reproduciendo = false;
+    let audioHabilitado = false;
+
+    // Habilitar audio tras primera interacción del usuario (requerido por navegadores)
+    function habilitarAudio() {
+      if (!audioHabilitado) {
+        audioHabilitado = true;
+        videoElemento.muted = false;
+        console.log('Audio habilitado tras interacción del usuario');
+      }
+    }
+
+    document.addEventListener('click', habilitarAudio, { once: true });
+    document.addEventListener('keydown', habilitarAudio, { once: true });
 
     function obtenerVideoAleatorio() {
       const indice = Math.floor(Math.random() * VIDEOS.length);
@@ -264,16 +277,30 @@
 
       // Seleccionar video aleatorio
       const videoUrl = obtenerVideoAleatorio();
-      videoElemento.crossOrigin = 'anonymous';
       videoElemento.src = videoUrl;
       videoElemento.load();
-      videoElemento.muted = false;
+      videoElemento.muted = !audioHabilitado; // Muted hasta que el usuario interactúe
 
-      // Reproducir
-      videoElemento.play().catch(err => {
-        console.error('Error reproduciendo:', err);
-        setTimeout(finalizarVideo, 2000);
-      });
+      // Intentar reproducir
+      const playPromise = videoElemento.play();
+
+      if (playPromise !== undefined) {
+        playPromise.then(() => {
+          console.log('Video reproduciéndose:', videoUrl);
+        }).catch(err => {
+          console.error('Error reproduciendo video:', err);
+          // Si falla el autoplay, continuar intentando después
+          setTimeout(() => {
+            if (reproduciendo) {
+              videoElemento.muted = true;
+              videoElemento.play().catch(() => {
+                // Si aún falla, finalizar y volver al contador
+                setTimeout(finalizarVideo, 2000);
+              });
+            }
+          }, 1000);
+        });
+      }
 
       // Cuando termine el video normalmente
       videoElemento.onended = () => {
@@ -282,10 +309,11 @@
 
       // Si hay error cargando
       videoElemento.onerror = () => {
+        console.error('Error cargando video:', videoUrl);
         setTimeout(finalizarVideo, 2000);
       };
 
-      // Timer de seguridad
+      // Timer de seguridad: si el video se queda pillado, volver al contador
       if (timerSeguridad) clearTimeout(timerSeguridad);
       timerSeguridad = setTimeout(() => {
         if (reproduciendo) {
@@ -300,7 +328,7 @@
       timerVideo = setTimeout(mostrarVideo, INTERVALO_VIDEO);
     }
 
-    // Iniciar el ciclo: primer video entre 1 y 2 minutos
+    // Iniciar el ciclo: primer video en 1 minuto
     programarSiguienteVideo();
   </script>
 </body>

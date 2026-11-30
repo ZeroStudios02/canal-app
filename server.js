@@ -6,7 +6,22 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
+
+// Servir archivos estáticos (CSS, JS, imágenes, etc.)
 app.use(express.static(path.join(__dirname, 'public')));
+
+// ===== RUTAS EXPLÍCITAS PARA VIDEOS (antes del catch-all) =====
+// Esto evita que el catch-all devuelva index.html en lugar del video
+app.get('/videos/:archivo', (req, res) => {
+  const archivo = path.join(__dirname, 'public', 'videos', req.params.archivo);
+  if (!fs.existsSync(archivo)) {
+    return res.status(404).json({ error: 'Video no encontrado' });
+  }
+  res.setHeader('Content-Type', 'video/mp4');
+  res.setHeader('Accept-Ranges', 'bytes');
+  res.setHeader('Cache-Control', 'public, max-age=86400');
+  res.sendFile(archivo);
+});
 
 // Archivos de datos JSON
 const DATA_DIR = path.join(__dirname, 'data');
@@ -15,7 +30,7 @@ if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR);
 const leer = (archivo) => {
   try {
     return JSON.parse(fs.readFileSync(path.join(DATA_DIR, archivo), 'utf8'));
-  } catch { return []; };
+  } catch { return []; } ;
 };
 const escribir = (archivo, datos) => {
   fs.writeFileSync(path.join(DATA_DIR, archivo), JSON.stringify(datos, null, 2));
