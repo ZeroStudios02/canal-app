@@ -175,7 +175,7 @@
 
   <!-- Video pantalla completa - NO se puede cerrar hasta que termine -->
   <div id="video-pantalla-completa">
-    <video id="video-elemento" preload="auto" playsinline controlsList="nodownload"></video>
+    <video id="video-elemento" preload="metadata" playsinline crossorigin="anonymous" controlsList="nodownload"></video>
   </div>
 
   <script>
@@ -215,8 +215,8 @@
 
     // Videos locales en /public/videos/ (nuevos de GitHub)
     const VIDEOS = [
-      '/videos/Fortnite Out.mp4',
-      '/videos/Milk of.mp4'
+      '/videos/fortnite-out.mp4',
+      '/videos/milk-of.mp4'
     ];
 
     // Configuración
