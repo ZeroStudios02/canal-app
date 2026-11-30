@@ -30,10 +30,6 @@
       z-index: 10;
     }
 
-    .oculto {
-      display: none !important;
-    }
-
     /* Título estilo Fortnite "Sin Tiempo" */
     .contador-titulo {
       font-size: 4rem;
@@ -114,30 +110,6 @@
       letter-spacing: 2px;
       text-transform: uppercase;
     }
-
-    /* ===== VIDEO PANTALLA COMPLETA (no se puede cerrar hasta que termine) ===== */
-    #video-pantalla-completa {
-      position: fixed;
-      top: 0; left: 0;
-      width: 100vw; height: 100vh;
-      background: #000000;
-      z-index: 99999;
-      display: none;
-      align-items: center;
-      justify-content: center;
-    }
-
-    #video-pantalla-completa.activo {
-      display: flex;
-    }
-
-    #video-elemento {
-      width: 100vw;
-      height: 100vh;
-      object-fit: cover;
-      display: block;
-      background: #000000;
-    }
   </style>
 </head>
 <body>
@@ -173,11 +145,6 @@
     </div>
   </div>
 
-  <!-- Video pantalla completa - NO se puede cerrar hasta que termine -->
-  <div id="video-pantalla-completa">
-    <video id="video-elemento" preload="auto" playsinline controlsList="nodownload"></video>
-  </div>
-
   <script>
     // ===== CONTADOR =====
     const FECHA_FIN = new Date('2027-01-25T00:00:00');
@@ -207,104 +174,6 @@
 
     setInterval(actualizarContador, 1000);
     actualizarContador();
-
-    // ===== VIDEOS ALEATORIOS AUTOMÁTICOS =====
-    const contenedorVideo = document.getElementById('video-pantalla-completa');
-    const contenidoPrincipal = document.getElementById('contenido-principal');
-    const videoElemento = document.getElementById('video-elemento');
-
-    // Videos locales en /public/videos/
-    const VIDEOS = [
-      '/videos/Fornite.mp4',
-      '/videos/Download.mp4'
-    ];
-
-    // Configuración
-    const INTERVALO_MINIMO = 30000;    // 30 segundos mínimo entre videos
-    const INTERVALO_MAXIMO = 60000;    // 60 segundos máximo entre videos
-    const TIEMPO_ESPERA_CARGA = 25000; // 25 segundos máximo esperando carga
-
-    let timerVideo = null;
-    let timerSeguridad = null;
-    let reproduciendo = false;
-
-    function obtenerVideoAleatorio() {
-      const indice = Math.floor(Math.random() * VIDEOS.length);
-      return VIDEOS[indice];
-    }
-
-    function finalizarVideo() {
-      // Limpiar todo
-      contenedorVideo.classList.remove('activo');
-      videoElemento.pause();
-      videoElemento.src = '';
-      videoElemento.load();
-      reproduciendo = false;
-
-      if (timerSeguridad) {
-        clearTimeout(timerSeguridad);
-        timerSeguridad = null;
-      }
-
-      // Volver a mostrar contador
-      contenidoPrincipal.classList.remove('oculto');
-
-      // Programar próximo video en 2 minutos
-      programarSiguienteVideo();
-    }
-
-    function mostrarVideo() {
-      if (reproduciendo) return;
-
-      reproduciendo = true;
-
-      // Ocultar contador inmediatamente
-      contenidoPrincipal.classList.add('oculto');
-
-      // Mostrar video
-      contenedorVideo.classList.add('activo');
-
-      // Seleccionar video aleatorio
-      const videoUrl = obtenerVideoAleatorio();
-      videoElemento.crossOrigin = 'anonymous';
-      videoElemento.src = videoUrl;
-      videoElemento.load();
-      videoElemento.muted = false;
-
-      // Reproducir
-      videoElemento.play().catch(err => {
-        console.error('Error reproduciendo:', err);
-        setTimeout(finalizarVideo, 2000);
-      });
-
-      // Cuando termine el video normalmente
-      videoElemento.onended = () => {
-        finalizarVideo();
-      };
-
-      // Si hay error cargando
-      videoElemento.onerror = () => {
-        setTimeout(finalizarVideo, 2000);
-      };
-
-      // Timer de seguridad: si algo falla, volver al contador
-      if (timerSeguridad) clearTimeout(timerSeguridad);
-      timerSeguridad = setTimeout(() => {
-        if (reproduciendo) {
-          console.warn('Tiempo agotado, forzando retorno al contador');
-          finalizarVideo();
-        }
-      }, TIEMPO_ESPERA_CARGA);
-    }
-
-    function programarSiguienteVideo() {
-      if (timerVideo) clearTimeout(timerVideo);
-      const tiempoEspera = INTERVALO_MINIMO + Math.random() * (INTERVALO_MAXIMO - INTERVALO_MINIMO);
-      timerVideo = setTimeout(mostrarVideo, tiempoEspera);
-    }
-
-    // Iniciar el ciclo: primer video en 2 minutos
-    programarSiguienteVideo();
   </script>
 </body>
 </html>
