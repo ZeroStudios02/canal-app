@@ -19,97 +19,117 @@
       justify-content: center;
     }
 
-    /* Título del contador */
+    /* Título estilo Fortnite "Sin Tiempo" */
     .contador-titulo {
-      font-size: 1.5rem;
-      font-weight: 800;
+      font-size: 4rem;
+      font-weight: 900;
       color: #ffffff;
-      margin-bottom: 2rem;
-      letter-spacing: 2px;
       text-transform: uppercase;
+      letter-spacing: -2px;
+      margin-bottom: 0.5rem;
+      text-align: center;
+      line-height: 1;
+      text-shadow: 0 0 30px rgba(229, 9, 20, 0.6),
+                   2px 2px 0px #000000;
+      animation: glitchTitulo 3s infinite;
+    }
+
+    @keyframes glitchTitulo {
+      0% { text-shadow: 0 0 30px rgba(229, 9, 20, 0.6), 2px 2px 0px #000000; }
+      20% { text-shadow: 2px 0 30px rgba(0, 242, 255, 0.6), -2px 0 0px #000000; }
+      40% { text-shadow: -2px 0 30px rgba(229, 9, 20, 0.6), 2px 0 0px #000000; }
+      60% { text-shadow: 0 2px 30px rgba(0, 242, 255, 0.6), 0 -2px 0px #000000; }
+      80% { text-shadow: 0 -2px 30px rgba(229, 9, 20, 0.6), 0 2px 0px #000000; }
+      100% { text-shadow: 0 0 30px rgba(229, 9, 20, 0.6), 2px 2px 0px #000000; }
+    }
+
+    .subtitulo {
+      font-size: 1rem;
+      color: #666666;
+      margin-bottom: 3rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      text-align: center;
     }
 
     /* Contador tipo Fortnite */
     .contador-fortnite {
       display: flex;
-      gap: 2rem;
+      gap: 0.25rem;
       justify-content: center;
       align-items: center;
-      flex-wrap: wrap;
     }
 
-    .contador-item {
+    .contador-bloque {
       text-align: center;
-      background: #111111;
-      border: 1px solid #333333;
-      border-radius: 12px;
-      padding: 1.5rem 1rem;
-      min-width: 100px;
-      backdrop-filter: blur(8px);
+      min-width: 90px;
     }
 
     .contador-valor {
-      font-size: 2.5rem;
+      font-size: 3.5rem;
       font-weight: 900;
-      color: #e50914;
+      color: #ffffff;
       display: block;
       font-variant-numeric: tabular-nums;
-      text-shadow: 0 0 15px rgba(229, 9, 20, 0.5);
+      text-shadow: 0 0 20px rgba(255, 255, 255, 0.4);
+      font-family: 'Courier New', monospace;
     }
 
     .contador-label {
-      font-size: 0.75rem;
+      font-size: 0.7rem;
+      color: #444444;
+      margin-top: 0.25rem;
       text-transform: uppercase;
-      letter-spacing: 1.5px;
-      color: #888888;
-      margin-top: 0.5rem;
+      letter-spacing: 1px;
     }
 
-    /* Separadores */
     .separador {
-      font-size: 1.5rem;
-      color: #444444;
-      margin: 0 0.5rem;
+      font-size: 3.5rem;
+      color: #333333;
+      font-family: 'Courier New', monospace;
       align-self: center;
     }
 
     /* Mensaje inferior */
     .mensaje {
-      margin-top: 3rem;
-      font-size: 0.9rem;
-      color: #666666;
+      margin-top: 4rem;
+      font-size: 0.85rem;
+      color: #555555;
       text-align: center;
+      letter-spacing: 2px;
+      text-transform: uppercase;
     }
   </style>
 </head>
 <body>
 
-  <div class="contador-titulo">Temporada Final</div>
+  <div class="contador-titulo">SIN TIEMPO</div>
+  <div class="subtitulo">Evento de Temporada · ZeroStudiosRadioSongs</div>
 
   <div class="contador-fortnite">
-    <div class="contador-item">
+    <div class="contador-bloque">
       <span class="contador-valor" id="dias">00</span>
       <span class="contador-label">Días</span>
     </div>
     <div class="separador">:</div>
-    <div class="contador-item">
+    <div class="contador-bloque">
       <span class="contador-valor" id="horas">00</span>
       <span class="contador-label">Horas</span>
     </div>
     <div class="separador">:</div>
-    <div class="contador-item">
+    <div class="contador-bloque">
       <span class="contador-valor" id="minutos">00</span>
       <span class="contador-label">Minutos</span>
     </div>
     <div class="separador">:</div>
-    <div class="contador-item">
+    <div class="contador-bloque">
       <span class="contador-valor" id="segundos">00</span>
       <span class="contador-label">Segundos</span>
     </div>
   </div>
 
   <div class="mensaje">
-    ZeroStudiosRadioSongs · Evento de Temporada
+    ZeroStudiosRadioSongs · Temporada Final
   </div>
 
   <script>
