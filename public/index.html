@@ -132,9 +132,9 @@
     }
 
     #video-elemento {
-      width: 100vw;
-      height: 100vh;
-      object-fit: cover;
+      max-width: 100vw;
+      max-height: 100vh;
+      object-fit: contain;
       display: block;
       background: #000000;
     }
@@ -175,7 +175,7 @@
 
   <!-- Video pantalla completa - NO se puede cerrar hasta que termine -->
   <div id="video-pantalla-completa">
-    <video id="video-elemento" preload="auto" playsinline muted></video>
+    <video id="video-elemento" preload="auto" playsinline muted controlsList="nodownload"></video>
   </div>
 
   <script>
@@ -223,7 +223,7 @@
     const INTERVALO_MINIMO = 60000;   // 1 minuto mínimo entre videos
     const INTERVALO_MAXIMO = 120000;  // 2 minutos máximo entre videos
     const DURACION_VIDEO = 30000;     // 30 segundos de reproducción
-    const TIEMPO_ESPERA_VIDEO = 15000; // 15 segundos máximo esperando a que cargue
+    const TIEMPO_ESPERA_VIDEO = 20000; // 20 segundos máximo esperando a que cargue
 
     let temporizadorSiguiente = null;
     let videoReproduciendose = false;
@@ -247,12 +247,14 @@
 
       // Seleccionar video aleatorio
       const videoUrl = obtenerVideoAleatorio();
+      videoElemento.crossOrigin = 'anonymous';
       videoElemento.src = videoUrl;
       videoElemento.load();
-      videoElemento.muted = false;
-      videoElemento.play().catch(err => {
+      videoElemento.muted = true;
+      videoElemento.play().then(() => {
+        console.log('Video reproduciéndose');
+      }).catch(err => {
         console.error('Error reproduciendo video:', err);
-        // Si falla, volver al contador tras breve espera
         setTimeout(ocultarVideo, 3000);
       });
 
@@ -278,6 +280,7 @@
 
     function ocultarVideo() {
       contenedorVideo.classList.remove('activo');
+      videoElemento.pause();
       videoElemento.src = '';
       videoElemento.load();
       videoReproduciendose = false;
