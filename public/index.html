@@ -19,7 +19,7 @@
       justify-content: center;
     }
 
-    /* Contenedor principal que cambia entre contador y video */
+    /* Contenedor principal */
     #contenido-principal {
       display: flex;
       flex-direction: column;
@@ -28,6 +28,7 @@
       width: 100%;
       height: 100%;
       transition: opacity 0.5s ease;
+      z-index: 10;
     }
 
     .oculto {
@@ -115,49 +116,59 @@
       text-transform: uppercase;
     }
 
-    /* ===== VIDEO TIKTOK OVERLAY ===== */
-    #video-tiktok-container {
+    /* ===== VIDEO PANTALLA COMPLETA (no se puede quitar hasta que termine) ===== */
+    #video-pantalla-completa {
       position: fixed;
       top: 0; left: 0;
       width: 100vw; height: 100vh;
       background: #000000;
-      z-index: 10000;
+      z-index: 99999;
       display: none;
       align-items: center;
       justify-content: center;
     }
 
-    #video-tiktok-container.activo {
+    #video-pantalla-completa.activo {
       display: flex;
     }
 
-    #tiktok-video {
+    #video-elemento {
       width: 100vw;
       height: 100vh;
       object-fit: cover;
       display: block;
+      background: #000000;
     }
 
-    .cerrar-video {
+    /* Overlay de carga del video */
+    .video-cargando {
       position: absolute;
-      top: 2rem;
-      right: 2rem;
       color: #ffffff;
-      font-size: 1.5rem;
-      cursor: pointer;
-      z-index: 10001;
-      background: rgba(0,0,0,0.5);
-      padding: 0.5rem 1rem;
-      border-radius: 50px;
-      backdrop-filter: blur(5px);
-      border: 1px solid #444444;
-      display: none;
+      font-size: 1.2rem;
+      font-weight: 700;
+      text-align: center;
+      z-index: 100000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
     }
 
-    .cerrar-video.mostrar {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
+    .video-cargando .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid #333333;
+      border-top: 4px solid #e50914;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 1rem;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
     }
   </style>
 </head>
@@ -194,15 +205,13 @@
     </div>
   </div>
 
-  <!-- Video TikTok overlay -->
-  <div id="video-tiktok-container">
-    <iframe id="tiktok-video"
-      src="https://www.tiktok.com/embed/v2/7712171288508386573"
-      frameborder="0"
-      allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-      allowfullscreen>
-    </iframe>
-    <div class="cerrar-video" id="btn-cerrar-video">✕ Cerrar video</div>
+  <!-- Video pantalla completa - NO se puede cerrar hasta que termine -->
+  <div id="video-pantalla-completa">
+    <video id="video-elemento" preload="auto"></video>
+    <div class="video-cargando">
+      <div class="spinner"></div>
+      <div id="texto-carga">Cargando video...</div>
+    </div>
   </div>
 
   <script>
@@ -235,60 +244,91 @@
     setInterval(actualizarContador, 1000);
     actualizarContador();
 
-    // ===== VIDEO PERIÓDICO =====
-    const contenedorVideo = document.getElementById('video-tiktok-container');
+    // ===== VIDEO ALEATORIO AUTOMÁTICO =====
+    const contenedorVideo = document.getElementById('video-pantalla-completa');
     const contenidoPrincipal = document.getElementById('contenido-principal');
-    const btnCerrar = document.getElementById('btn-cerrar-video');
-    const iframeVideo = document.getElementById('tiktok-video');
+    const videoElemento = document.getElementById('video-elemento');
+    const textoCarga = document.getElementById('texto-carga');
 
-    // Mostrar video cada 60 segundos (60000 ms)
-    const INTERVALO_VIDEO = 60000;
-    const DURACION_VIDEO = 30000; // 30 segundos de video
+    // Lista de videos - SUBE TUS VIDEOS A GITHUB EN: ZeroStudios02/canal-videos
+    // Formato de URL: https://raw.githubusercontent.com/ZeroStudios02/canal-videos/main/numero.mp4
+    const VIDEOS = [
+      'https://raw.githubusercontent.com/ZeroStudios02/canal-videos/main/video1.mp4',
+      'https://raw.githubusercontent.com/ZeroStudios02/canal-videos/main/video2.mp4',
+      'https://raw.githubusercontent.com/ZeroStudios02/canal-videos/main/video3.mp4',
+      'https://raw.githubusercontent.com/ZeroStudios02/canal-videos/main/video4.mp4',
+      'https://raw.githubusercontent.com/ZeroStudios02/canal-videos/main/video5.mp4'
+    ];
 
-    let temporizadorVideo = null;
-    let temporizadorOcultar = null;
+    // Configuración
+    const INTERVALO_MINIMO = 60000;   // 1 minuto mínimo entre videos
+    const INTERVALO_MAXIMO = 180000;  // 3 minutos máximo entre videos
+    const DURACION_VIDEO = 30000;     // 30 segundos de reproducción
+
+    let temporizadorSiguiente = null;
+    let videoReproduciendose = false;
+
+    function obtenerVideoAleatorio() {
+      const indice = Math.floor(Math.random() * VIDEOS.length);
+      return VIDEOS[indice];
+    }
 
     function mostrarVideo() {
-      // Ocultar contador
-      contenidoPrincipal.style.opacity = '0';
-      setTimeout(() => {
-        contenidoPrincipal.classList.add('oculto');
-      }, 500);
+      if (videoReproduciendose) return;
+
+      videoReproduciendose = true;
+
+      // Ocultar contador inmediatamente (sin desvanecimiento para que no se vea nada intermedio)
+      contenidoPrincipal.classList.add('oculto');
 
       // Mostrar video
       contenedorVideo.classList.add('activo');
-      btnCerrar.classList.add('mostrar');
 
-      // Ocultar video después de la duración y volver al contador
-      temporizadorOcultar = setTimeout(() => {
+      // Seleccionar video aleatorio
+      const videoUrl = obtenerVideoAleatorio();
+      textoCarga.textContent = 'Cargando video...';
+      videoElemento.src = videoUrl;
+      videoElemento.load();
+      videoElemento.play().catch(err => {
+        console.error('Error reproduciendo video:', err);
+        textoCarga.textContent = 'Error cargando video';
+      });
+
+      // Cuando termine el video, volver al contador
+      videoElemento.onended = () => {
         ocultarVideo();
-      }, DURACION_VIDEO);
+      };
+
+      videoElemento.onerror = () => {
+        textoCarga.textContent = 'Video no disponible';
+        setTimeout(() => {
+          ocultarVideo();
+        }, 5000);
+      };
     }
 
     function ocultarVideo() {
       contenedorVideo.classList.remove('activo');
-      btnCerrar.classList.remove('mostrar');
+      videoElemento.src = '';
+      videoElemento.load();
+      videoReproduciendose = false;
 
       // Volver a mostrar contador
       contenidoPrincipal.classList.remove('oculto');
-      contenidoPrincipal.style.opacity = '1';
 
-      // Reiniciar temporizador del próximo video
-      reiniciarTemporizadorVideo();
+      // Programar próximo video aleatorio
+      programarSiguienteVideo();
     }
 
-    function reiniciarTemporizadorVideo() {
-      if (temporizadorVideo) clearTimeout(temporizadorVideo);
-      temporizadorVideo = setTimeout(mostrarVideo, INTERVALO_VIDEO);
+    function programarSiguienteVideo() {
+      if (temporizadorSiguiente) clearTimeout(temporizadorSiguiente);
+
+      const tiempoEspera = INTERVALO_MINIMO + Math.random() * (INTERVALO_MAXIMO - INTERVALO_MINIMO);
+      temporizadorSiguiente = setTimeout(mostrarVideo, tiempoEspera);
     }
 
-    // Cerrar video manualmente
-    btnCerrar.addEventListener('click', () => {
-      ocultarVideo();
-    });
-
-    // Iniciar el ciclo de videos
-    reiniciarTemporizadorVideo();
+    // Iniciar el ciclo de videos aleatorios
+    programarSiguienteVideo();
   </script>
 </body>
 </html>
