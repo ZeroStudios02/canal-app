@@ -491,6 +491,10 @@
         timerSeguridad = null;
       }
 
+      // Volver a mostrar el contador después del video
+      contenidoPrincipal.classList.remove('oculto');
+      document.getElementById('contador-cero').classList.add('oculto');
+
       programarSiguienteVideo();
     }
 
